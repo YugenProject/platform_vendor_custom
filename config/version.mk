@@ -1,45 +1,36 @@
-PRODUCT_VERSION_MAJOR = 24
-PRODUCT_VERSION_MINOR = 0
+# Project Yugen version information.
+# LINEAGE_* aliases are retained for device-tree and kernel compatibility.
+
+YUGEN_ANDROID_VERSION := 17
+YUGEN_VERSION_MAJOR := 0
+YUGEN_VERSION_MINOR := 1
+YUGEN_BUILD_TYPE ?= UNOFFICIAL
 
 ifeq ($(LINEAGE_VERSION_APPEND_TIME_OF_DAY),true)
-    LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d_%H%M%S)
+    YUGEN_BUILD_DATE := $(shell date -u +%Y%m%d_%H%M%S)
 else
-    LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d)
+    YUGEN_BUILD_DATE := $(shell date -u +%Y%m%d)
 endif
 
-# Set LINEAGE_BUILDTYPE from the env RELEASE_TYPE, for jenkins compat
+YUGEN_VERSION := Yugen-v$(YUGEN_VERSION_MAJOR).$(YUGEN_VERSION_MINOR)-$(YUGEN_BUILD_DATE)-$(YUGEN_BUILD_TYPE)-$(TARGET_PRODUCT)
+YUGEN_DISPLAY_VERSION := Yugen v$(YUGEN_VERSION_MAJOR).$(YUGEN_VERSION_MINOR) ($(YUGEN_BUILD_TYPE))
 
-ifndef LINEAGE_BUILDTYPE
-    ifdef RELEASE_TYPE
-        # Starting with "LINEAGE_" is optional
-        RELEASE_TYPE := $(shell echo $(RELEASE_TYPE) | sed -e 's|^LINEAGE_||g')
-        LINEAGE_BUILDTYPE := $(RELEASE_TYPE)
-    endif
-endif
+# Compatibility aliases consumed by Lineage-derived device trees and components.
+LINEAGE_BUILD ?= $(TARGET_DEVICE)
+LINEAGE_BUILDTYPE ?= $(YUGEN_BUILD_TYPE)
+LINEAGE_VERSION := $(YUGEN_VERSION)
+LINEAGE_DISPLAY_VERSION := $(YUGEN_DISPLAY_VERSION)
 
-# Filter out random types, so it'll reset to UNOFFICIAL
-ifeq ($(filter RELEASE NIGHTLY SNAPSHOT EXPERIMENTAL,$(LINEAGE_BUILDTYPE)),)
-    LINEAGE_BUILDTYPE := UNOFFICIAL
-    LINEAGE_EXTRAVERSION :=
-endif
-
-ifeq ($(LINEAGE_BUILDTYPE), UNOFFICIAL)
-    ifneq ($(TARGET_UNOFFICIAL_BUILD_ID),)
-        LINEAGE_EXTRAVERSION := -$(TARGET_UNOFFICIAL_BUILD_ID)
-    endif
-endif
-
-LINEAGE_VERSION_SUFFIX := $(LINEAGE_BUILD_DATE)-$(LINEAGE_BUILDTYPE)$(LINEAGE_EXTRAVERSION)-$(LINEAGE_BUILD)
-
-# Internal version
-LINEAGE_VERSION := $(PRODUCT_VERSION_MAJOR).$(PRODUCT_VERSION_MINOR)-$(LINEAGE_VERSION_SUFFIX)
-
-# Display version
-LINEAGE_DISPLAY_VERSION := $(PRODUCT_VERSION_MAJOR)-$(LINEAGE_VERSION_SUFFIX)
-
-# LineageOS version properties
 PRODUCT_PRODUCT_PROPERTIES += \
+    ro.yugen.android.version=$(YUGEN_ANDROID_VERSION) \
+    ro.yugen.build.type=$(YUGEN_BUILD_TYPE) \
+    ro.yugen.build.date=$(YUGEN_BUILD_DATE) \
+    ro.yugen.device=$(TARGET_PRODUCT) \
+    ro.yugen.version=$(YUGEN_VERSION) \
+    ro.yugen.display.version=$(YUGEN_DISPLAY_VERSION) \
+    ro.custom.device=$(TARGET_PRODUCT) \
+    ro.custom.version=$(YUGEN_VERSION) \
     ro.lineage.version=$(LINEAGE_VERSION) \
     ro.lineage.display.version=$(LINEAGE_DISPLAY_VERSION) \
-    ro.lineage.build.version=$(PRODUCT_VERSION_MAJOR).$(PRODUCT_VERSION_MINOR) \
+    ro.lineage.build.version=$(YUGEN_VERSION_MAJOR).$(YUGEN_VERSION_MINOR) \
     ro.lineage.releasetype=$(LINEAGE_BUILDTYPE)
