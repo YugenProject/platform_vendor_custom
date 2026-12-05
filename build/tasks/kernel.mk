@@ -218,6 +218,7 @@ ifeq "$(wildcard $(KERNEL_SRC) )" ""
         $(error "NO KERNEL")
     endif
 else
+    INLINE_KERNEL_BUILDING := true
     NEEDS_KERNEL_COPY := true
     ifeq ($(TARGET_KERNEL_CONFIG)$(TARGET_KERNEL_CONFIG_EXT),)
         $(warning **********************************************************)
